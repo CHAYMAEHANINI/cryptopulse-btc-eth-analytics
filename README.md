@@ -122,7 +122,7 @@ cryptopulse-btc-eth-analytics/
 **Prerequisites:** SQL Server, Docker Desktop, Power BI Desktop.
 
 ```bash
-git clone https://github.com/<your-username>/cryptopulse-btc-eth-analytics.git
+git clone https://github.com/CHAYMAEHANINI/cryptopulse-btc-eth-analytics.git
 cd cryptopulse-btc-eth-analytics
 
 # 1. In SSMS run: sql/01, sql/02, sql/04
