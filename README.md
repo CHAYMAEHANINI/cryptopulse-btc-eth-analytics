@@ -173,7 +173,7 @@ Failure alerts, CI with GitHub Actions, raw/clean/serving layers, more symbols a
 
 ## Author
 **Chaymae Hanini** — Data project (Atelier BTC).  
-[LinkedIn](https://www.linkedin.com/) · [GitHub](https://github.com/)
+[LinkedIn](https://www.linkedin.com/in/chaymae-hanini/) · [GitHub](https://github.com/CHAYMAEHANINI)
 
 ## License
 Released under the [MIT License](LICENSE).
