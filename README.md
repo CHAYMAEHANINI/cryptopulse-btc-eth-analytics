@@ -17,6 +17,7 @@
 <p align="center">
   <img src="assets/screenshots/airflow_dag.png" alt="Dag Graph" width="900">
 </p>
+
 ## Table of contents
 1. [Project overview](#project-overview)
 2. [Architecture](#architecture)
