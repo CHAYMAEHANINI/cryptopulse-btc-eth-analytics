@@ -34,7 +34,7 @@ Other optional settings: `CRYPTO_SYMBOLS`, `CRYPTO_PERIOD`, `CRYPTO_INTERVAL`.
 ## 4. Run the pipeline
 
 
-**Apache Airflow in Docker** (recommended): see [airflow.md](airflow.md).
+**Apache Airflow in Docker** : see [airflow.md](airflow.md).
 
 **Run the tests:**
 ```bash
