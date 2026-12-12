@@ -64,7 +64,6 @@ Details in [docs/architecture.md](docs/architecture.md).
 ```
 cryptopulse-btc-eth-analytics/
 ├── README.md
-├── LICENSE
 ├── requirements.txt
 ├── .gitignore
 ├── src/
@@ -123,11 +122,6 @@ One 1920×1080 page: coin slicer, KPIs (**Dernier Prix**, **Variation 24h %**, *
 ## Roadmap
 More symbols, Bollinger Bands/moving averages, `.env` configuration, logging, Docker, Power BI Service scheduled refresh. See [docs/roadmap.md](docs/roadmap.md).
 
-> **Disclaimer**: educational project. Nothing here is financial advice.
 
-## Author
-**Chaymae Hanini** — Data / BI project (Atelier BTC).  
-Connect with me on [LinkedIn](https://www.linkedin.com/) · [GitHub](https://github.com/).
 
-## License
-Released under the [MIT License](LICENSE).
+
