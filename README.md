@@ -65,7 +65,6 @@ Details in [docs/architecture.md](docs/architecture.md).
 cryptopulse-btc-eth-analytics/
 ├── README.md
 ├── requirements.txt
-├── .gitignore
 ├── src/
 │   └── etl_crypto_pipeline.py        # Extract → Transform → Load + scheduler
 ├── sql/
