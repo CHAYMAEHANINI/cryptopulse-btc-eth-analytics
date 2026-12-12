@@ -22,7 +22,7 @@
 8. [Dashboard](#dashboard)
 9. [Documentation](#documentation)
 10. [Roadmap](#roadmap)
-11. [Author](#author)
+
 
 ## Project overview
 Crypto markets never close, so monitoring them requires fresh data and reliable indicators. This project automates the whole chain:
