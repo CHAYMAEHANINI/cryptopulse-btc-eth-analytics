@@ -1,3 +1,4 @@
+<div align="center">
 # CryptoPulse — BTC & ETH Technical Analysis Pipeline
 
 > An end-to-end data project: hourly crypto prices are extracted with **Python**, enriched with **RSI & MACD** indicators, loaded idempotently into **SQL Server**, and visualised in an interactive **Power BI** dashboard.
@@ -7,7 +8,7 @@
 ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
-
+</div>
 ![Dashboard preview](assets/screenshots/dashboard.png)
 <!-- Add a screenshot of the dashboard at assets/screenshots/dashboard.png -->
 
