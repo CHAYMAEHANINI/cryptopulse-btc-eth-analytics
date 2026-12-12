@@ -89,14 +89,12 @@ cryptopulse-btc-eth-analytics/
 ├── dags/
 │   └── cryptopulse_hourly_dag.py     # Airflow DAG
 ├── src/
-│   ├── etl_crypto_pipeline.py        # standalone runner (no Airflow)
 │   └── cryptopulse/
 │       ├── config.py                 # env-based settings + DB connection
 │       ├── extract.py                # Yahoo Finance download
 │       ├── transform.py              # RSI / MACD
 │       ├── load.py                   # staging + MERGE
-│       ├── quality.py                # data-quality checks
-│       └── pipeline.py               # single-process ETL
+│       └── quality.py                # data-quality checks
 ├── tests/
 │   ├── test_transform.py
 │   └── test_quality.py
