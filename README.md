@@ -9,9 +9,9 @@
 ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
 </div>
-![Dashboard preview](assets/screenshots/dashboard.png)
-<!-- Add a screenshot of the dashboard at assets/screenshots/dashboard.png -->
-
+<p align="center">
+  <img src="assets/screenshots/dashboard.png" alt="Dashboard" width="900">
+</p>
 ## Table of contents
 1. [Project overview](#project-overview)
 2. [Architecture](#architecture)
