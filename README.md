@@ -138,11 +138,7 @@ docker compose up -d
 # 4. Open dashboard/*.pbix, point it to your SQL Server, Refresh
 ```
 
-No Docker? Run the simple standalone mode instead:
-```bash
-pip install -r requirements.txt
-python src/etl_crypto_pipeline.py
-```
+
 Full guides: [docs/setup.md](docs/setup.md) · [docs/airflow.md](docs/airflow.md).
 
 Run the tests: `pip install -r requirements-dev.txt && pytest`
