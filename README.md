@@ -1,4 +1,5 @@
 <div align="center">
+
 # CryptoPulse — BTC & ETH Technical Analysis Pipeline
 
 > An end-to-end data project: hourly crypto prices are extracted with **Python**, enriched with **RSI & MACD** indicators, loaded idempotently into **SQL Server**, and visualised in an interactive **Power BI** dashboard.
