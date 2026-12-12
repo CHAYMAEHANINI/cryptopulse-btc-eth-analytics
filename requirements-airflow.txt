@@ -1,0 +1,3 @@
+# pandas and SQLAlchemy already ship with the Airflow image (pinned by Airflow's constraints).
+yfinance
+pyodbc

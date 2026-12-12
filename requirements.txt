@@ -3,3 +3,4 @@ yfinance
 SQLAlchemy
 pyodbc
 schedule
+python-dotenv

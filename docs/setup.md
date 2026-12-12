@@ -21,22 +21,30 @@ pip install -r requirements.txt
 ```
 
 ## 3. Configure the connection
-Edit the configuration block at the top of `src/etl_crypto_pipeline.py`:
-```python
-SYMBOLS  = ["BTC-USD", "ETH-USD"]
-PERIOD   = "30d"
-INTERVAL = "1h"
-SERVER   = r"YOUR_SERVER_NAME"      # e.g. localhost\SQLEXPRESS
-DATABASE = "CryptoDB"
-DRIVER   = "ODBC Driver 17 for SQL Server"
+Copy `.env.example` to `.env` and set at least:
 ```
-Authentication is Windows (`Trusted_Connection=yes`).
+DB_SERVER=YOUR_SERVER_NAME        # e.g. localhost\SQLEXPRESS
+DB_NAME=CryptoDB
+DB_DRIVER=ODBC Driver 17 for SQL Server
+DB_USER=                          # empty = Windows authentication
+DB_PASSWORD=
+```
+Other optional settings: `CRYPTO_SYMBOLS`, `CRYPTO_PERIOD`, `CRYPTO_INTERVAL`.
 
 ## 4. Run the pipeline
+**Option A – standalone** (simple, no Docker):
 ```bash
 python src/etl_crypto_pipeline.py
 ```
-It loads once immediately, then every hour at minute :01. Keep the terminal open (or run it with Windows Task Scheduler / a service).
+It loads once immediately, then every hour at minute :01. Keep the terminal open.
+
+**Option B – Apache Airflow in Docker** (recommended): see [airflow.md](airflow.md).
+
+**Run the tests:**
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
 ## 5. Open the dashboard
 Open `dashboard/CryptoPulse_BTC_ETH_Technical_Dashboard.pbix`, then

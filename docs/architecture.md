@@ -2,51 +2,63 @@
 
 ```mermaid
 flowchart LR
-    A[Yahoo Finance<br/>via yfinance] -->|1h candles, last 30 days| B[Extract<br/>fetch&#40;&#41;]
-    B --> C[Transform<br/>add_indicators&#40;&#41;<br/>RSI · MACD]
-    C -->|to_sql| D[(stg_crypto<br/>staging table)]
-    D -->|MERGE upsert| E[(dbo.crypto_prices<br/>SQL Server · CryptoDB)]
-    E -->|Import / DirectQuery| F[Power BI dashboard]
-    S[schedule<br/>every hour at :01] -.-> B
+    Y[Yahoo Finance<br/>via yfinance] --> E1
+    subgraph AF["Apache Airflow · DAG cryptopulse_hourly · every hour at :01"]
+        E1["extract_transform<br/>BTC-USD"] --> L[load_to_warehouse]
+        E2["extract_transform<br/>ETH-USD"] --> L
+        L --> Q[check_quality]
+    end
+    Y --> E2
+    L -->|stage + MERGE| DB[(SQL Server<br/>CryptoDB.dbo.crypto_prices)]
+    Q -.->|reads| DB
+    DB --> PBI[Power BI dashboard]
 ```
 
 ## Components
 
-| Layer | Technology | File |
+| Layer | Technology | Location |
 |---|---|---|
 | Source | Yahoo Finance (`yfinance`) | – |
-| ETL | Python, pandas, SQLAlchemy, pyodbc | `src/etl_crypto_pipeline.py` |
+| ETL code | Python package `cryptopulse` (pandas, SQLAlchemy, pyodbc) | `src/cryptopulse/` |
+| Orchestration | Apache Airflow 2.10 (LocalExecutor, Postgres metadata DB) in Docker | `dags/`, `docker/`, `docker-compose.yml` |
 | Storage | Microsoft SQL Server (`CryptoDB`) | `sql/` |
-| Orchestration | `schedule` library (in-process loop) | `src/etl_crypto_pipeline.py` |
-| Visualisation | Power BI Desktop | `dashboard/CryptoPulse_BTC_ETH_Technical_Dashboard.pbix` |
+| Visualisation | Power BI Desktop | `dashboard/` |
+| Tests | pytest | `tests/` |
+
+## Code layout (`src/cryptopulse/`)
+
+| Module | Responsibility |
+|---|---|
+| `config.py` | Settings from environment variables / `.env`; SQL connection (Windows or SQL authentication) |
+| `extract.py` | `fetch(symbol)` – hourly OHLCV from Yahoo Finance |
+| `transform.py` | `add_indicators(df)` – RSI(14) and MACD(12, 26, 9) |
+| `load.py` | `load_to_sql(df)` – staging table + `MERGE`, one transaction |
+| `quality.py` | Post-load checks (rows, freshness, NULLs, RSI range) |
+| `pipeline.py` | `run_once()` – whole ETL in a single process (standalone mode) |
+
+The DAG only wires these functions together; business logic lives in the package so it can be unit-tested and reused without Airflow.
 
 ## Pipeline steps in detail
 
-### 1. Extract — `fetch(symbol)`
-- Downloads **30 days of hourly candles** (`PERIOD="30d"`, `INTERVAL="1h"`) for each symbol in `SYMBOLS` (`BTC-USD`, `ETH-USD`).
-- 30 days (~720 candles) is enough warm-up for RSI(14) and MACD(12, 26, 9).
-- `auto_adjust=False` keeps raw prices.
-- Handles the multi-level column index returned by recent `yfinance` versions.
-- Normalises column names to `symbol, date, open, high, low, close, volume`.
-- Converts timestamps to **timezone-naive UTC** so SQL Server `DATETIME2` accepts them.
+### 1. Extract
+- 30 days of hourly candles (`CRYPTO_PERIOD=30d`, `CRYPTO_INTERVAL=1h`) per symbol: enough warm-up for RSI(14) and MACD(12, 26, 9).
+- Raw prices (`auto_adjust=False`), column names normalised, timestamps converted to timezone-naive UTC for `DATETIME2`.
 
-### 2. Transform — `add_indicators(df)`
-- Sorts by date, then computes (see [indicators.md](indicators.md)):
-  - **RSI (14)** with Wilder smoothing (`ewm(alpha=1/14)`).
-  - **MACD (12, 26, 9)**: line, signal line, histogram.
+### 2. Transform
+RSI (Wilder smoothing) and MACD (line, signal, histogram), computed per symbol. See [indicators.md](indicators.md).
 
-### 3. Load — `load_to_sql(df)`
-- Drops rows without a `close` price.
-- Writes the batch to a staging table `stg_crypto` (`if_exists="replace"`).
-- Runs a **`MERGE`** on the key `(symbol, date)`: existing candles are **updated** (the latest candle is still forming and indicators shift), new candles are **inserted**.
-- Drops the staging table. Everything runs in **one transaction** (`engine.begin()`), so a failure leaves the target table untouched.
-- `fast_executemany=True` speeds up bulk inserts.
+### 3. Load
+Rows without a close price are dropped, the batch goes to `stg_crypto`, a `MERGE` on `(symbol, date)` updates existing candles (the latest one is still forming) and inserts new ones, then the staging table is dropped. All in one transaction: a failure leaves the target table untouched.
 
-### 4. Orchestration — `job()`
-- Runs once at start-up, then every hour at minute `:01` (just after each candle closes).
-- Errors are caught and printed, so a temporary network failure does not stop the scheduler.
+### 4. Quality checks
+Run as a separate Airflow task so a bad load is visible as a failed run.
+
+### 5. Orchestration
+See [airflow.md](airflow.md).
 
 ## Why this design
-- **Idempotent**: re-running the job never creates duplicates (MERGE on a primary key).
+- **Idempotent**: re-running never duplicates rows (MERGE on a primary key).
 - **Self-healing**: each run re-fetches 30 days, so missed runs are back-filled automatically.
-- **Indicators computed once, stored in the database**: Power BI only visualises; no heavy logic duplicated in DAX.
+- **Observable**: retries, logs, task durations and failures are visible in the Airflow UI.
+- **Testable**: transform and quality logic are pure functions covered by pytest.
+- **Indicators stored in the database**: Power BI only visualises; no heavy logic duplicated in DAX.
